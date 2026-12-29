@@ -17,8 +17,9 @@ class BOReportLineQuant(models.Model):
 
     def prepare_api_json_values(self):
         """
-        Override method
-        Add parameters for the inventory report.
+        Add the inventory date, status, quantity and unit to the common values.
+
+        :return: dictionary to send to B&O
         """
         values = super().prepare_api_json_values()
         date = self.date

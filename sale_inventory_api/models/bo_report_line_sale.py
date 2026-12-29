@@ -22,7 +22,7 @@ class BOReportLineSale(models.Model):
     @api.depends("product_id", "lot_id", "order_id")
     def _compute_name(self):
         """
-        Compute the name of the line
+        Prefix the name with the sale or POS order. Lines without order use the default name.
         """
         line_with_name_set = self.env["bo.report.line.sale"]
         for line in self:
@@ -41,8 +41,9 @@ class BOReportLineSale(models.Model):
 
     def prepare_api_json_values(self):
         """
-        Override method
-        Add parameters for the sale report.
+        Add the sale date, order number and sold quantity to the common values.
+
+        :return: dictionary to send to B&O
         """
         values = super().prepare_api_json_values()
         date = self.date

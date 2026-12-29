@@ -61,7 +61,10 @@ class BOReport(models.Model):
     @api.constrains("date_start", "date_end")
     def no_date_overlap(self):
         """
-        Date of a B&O report cannot overlap!
+        Forbid two reports of the same type and company to cover the same day, as the data would
+        be sent twice.
+
+        :raise ValidationError: if another report overlaps this one
         """
         for report in self:
             overlap_report = self.get_bo_report_overlap(
@@ -82,8 +85,10 @@ class BOReport(models.Model):
         self, date_start, date_end, report_type_id, company_id, report_id=False
     ):
         """
-        Return B&O report that match the given parameters.
-        Used to find B&O report that would be in conflict with the one we are creating.
+        Search the reports of the same type and company that share at least one day with the period.
+
+        :param report_id: ID of a report to ignore, usually the one being checked
+        :return: overlapping ``bo.report`` records
         """
         domain = [
             ("date_start", "<=", date_end),
@@ -99,7 +104,9 @@ class BOReport(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         """
-        Generate a Name depending on the sequence set.
+        Name the reports with the sequence, based on their start date.
+
+        :return: created ``bo.report`` records
         """
         for vals in vals_list:
             if "company_id" in vals:
@@ -124,7 +131,8 @@ class BOReport(models.Model):
 
     def generate_sale_data(self):
         """
-        Generate data to send to B&O based on the sales.
+        Replace the sale lines of the report with the B&O products invoiced during its period, from
+        sale orders and POS orders. Lines that are already in another report are skipped.
         """
         self.ensure_one()
         # CLEAR LINES
@@ -136,7 +144,7 @@ class BOReport(models.Model):
         sale_lines_in_report = bo_report_line.sale_line_id
         sale_order_lines = self.env["sale.order.line"].search(
             [
-                ("order_id.state", "in", ["sale", "done"]),
+                ("order_id.state", "=", "sale"),
                 ("product_id", "!=", False),
                 ("product_id.is_api_b_and_o_compliant", "=", True),
                 ("qty_invoiced", ">", 0),
@@ -154,7 +162,12 @@ class BOReport(models.Model):
         pos_order_line_in_report = bo_report_line.pos_order_line_id
         pos_order_lines = self.env["pos.order.line"].search(
             [
-                ("order_id.state", "in", ["invoiced", "done"]),
+                # An invoiced order stays "paid" until its session is closed
+                "|",
+                ("order_id.state", "=", "done"),
+                "&",
+                ("order_id.state", "=", "paid"),
+                ("order_id.account_move", "!=", False),
                 ("product_id", "!=", False),
                 ("product_id.is_api_b_and_o_compliant", "=", True),
                 ("qty", ">", 0),
@@ -174,7 +187,7 @@ class BOReport(models.Model):
 
     def generate_inventory_data(self):
         """
-        Generate data to send to B&O based on the inventory.
+        Replace the inventory lines of the report with the B&O products currently in stock.
         """
         self.ensure_one()
         quants = self.env["stock.quant"].search(
@@ -195,7 +208,7 @@ class BOReport(models.Model):
 
     def generate_data(self):
         """
-        Search in the database for data to send.
+        Reload the lines of the reports that are not sent yet, and set them back to draft.
         """
         for report in self.filtered(lambda r: r.status != "sent"):
             if report.report_type_technical_name == "Sell-Out Sales":
@@ -206,7 +219,8 @@ class BOReport(models.Model):
 
     def check_data_validity(self):
         """
-        Check the validity of the date before sending them.
+        Check every line of the reports that are not sent yet, and set the reports to
+        "Correct" or "Error" accordingly.
         """
         for report in self.filtered(lambda r: r.status != "sent"):
             for line in report.report_line_sale_ids:
@@ -222,7 +236,10 @@ class BOReport(models.Model):
 
     def prepare_json_body(self):
         """
-        Prepare the body that will be sent through API REST request.
+        Build the body of the request and keep a copy on the report. Without any line, only the
+        period is given, to tell B&O that there is no data.
+
+        :return: dictionary to send to B&O
         """
         self.ensure_one()
         body = {
@@ -252,7 +269,10 @@ class BOReport(models.Model):
 
     def send_data(self):
         """
-        Send the data to B&O.
+        Check the reports and send the correct ones to B&O. The status becomes "Sent" or "Fail".
+
+        :return: True
+        :raise UserError: if the API is not fully configured on the company
         """
         self.check_data_validity()
         for report in self.filtered(
@@ -280,7 +300,9 @@ class BOReport(models.Model):
 
     def delete_data(self):
         """
-        Delete the data that were sent to B&O
+        Ask B&O to delete the data already uploaded for these reports.
+
+        :return: True
         """
         for report in self.filtered(
             lambda r: r.status in ["sent", "fail"] and r.upload_reference_guid
@@ -304,7 +326,12 @@ class BOReport(models.Model):
 
     def send_request(self, url, body=False, method_name="POST"):
         """
-        Send HTTP request to B&O.
+        Send the HTTP request to B&O and store the upload reference, or the error message.
+
+        :param url: full URL of the endpoint
+        :param body: dictionary to send, not used to delete
+        :param method_name: "POST" or "DELETE"
+        :return: True if B&O accepted the request, False otherwise
         """
         self.ensure_one()
         post_sale_inventory_api = PostSaleInventory(
@@ -331,8 +358,12 @@ class BOReport(models.Model):
     @api.model
     def send_data_by_cron(self, bo_report_type_name):
         """
-        Generate one B&O report par week.
-        We start with the week set in the settings and end at today - the time delta configured.
+        Retry the reports that are not sent, then create and send the new ones for each active company:
+        one sale report per week from the start date up to today minus the time delta, or one
+        inventory report for the current week (also shifted by the time delta).
+
+        :param bo_report_type_name: technical name of the report type
+        :raise UserError: if the report type does not exist or is not supported
         """
         # Try to send unsent report
         existing_bo_reports = (
@@ -402,7 +433,7 @@ class BOReport(models.Model):
 
     def reset_to_draft(self):
         """
-        Reset to draft
+        Set the report back to draft, so that it can be reloaded after a deletion.
         """
         self.ensure_one()
         self.sudo().status = "draft"
@@ -410,8 +441,10 @@ class BOReport(models.Model):
     @api.model
     def generate_report(self, values):
         """
-        Try to generate a B&O report, and to send its data.
-        This method purpose it to be called by a CRON.
+        Create, fill and send a report, unless its period is already covered. Errors are only logged,
+        so that one failing report does not stop the scheduled action.
+
+        :param values: values of the ``bo.report`` to create
         """
         try:
             overlap_report = self.get_bo_report_overlap(

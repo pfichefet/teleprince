@@ -1,5 +1,4 @@
 from odoo import api, fields, models
-from odoo.tools import float_is_zero
 
 
 class SaleOrderLine(models.Model):
@@ -12,20 +11,23 @@ class SaleOrderLine(models.Model):
     @api.depends(
         "invoice_lines",
         "invoice_lines.date",
+        "invoice_lines.parent_state",
         "pos_order_line_ids",
         "pos_order_line_ids.order_id.date_order",
+        "pos_order_line_ids.order_id.state",
     )
     def _compute_invoice_date(self):
         """
-        Compute the invoice date of a line.
-        In case of multiple invoices the date is the earliest.
+        Take the earliest accounting date of the posted invoices, or else of the paid POS orders.
+        The state of the invoice is a dependency on its own: posting an invoice does not always
+        change its date, and the line would otherwise never get an invoice date.
         """
         for line in self:
             list_invoice_date = line.invoice_lines.filtered(
-                lambda inv_line: inv_line.move_id.state == "posted"
+                lambda inv_line: inv_line.parent_state == "posted"
             ).mapped("date")
             list_pos_order_date = line.pos_order_line_ids.order_id.filtered(
-                lambda pos_order: pos_order.state in ["paid", "done", "invoiced"]
+                lambda pos_order: pos_order.state in ["paid", "done"]
             ).mapped("date_order")
             if list_invoice_date:
                 line.invoice_date = min(list_invoice_date)
@@ -36,8 +38,11 @@ class SaleOrderLine(models.Model):
 
     def prepare_bo_report_line(self, report):
         """
-        Create on B&O report line per serial number.
-        If not serial number are linked to this sale order we send the ordered quantity without SN details.
+        Prepare one report line per stock move line, with its serial number, and one more line for
+        the ordered quantity that is not delivered yet.
+
+        :param report: ``bo.report`` that will hold the lines
+        :return: list of values to create ``bo.report.line.sale`` records
         """
         self.ensure_one()
         sn_values = []
@@ -52,27 +57,26 @@ class SaleOrderLine(models.Model):
         move_quantity = 0.0
         for stock_move in self.move_ids:
             for sml in stock_move.move_line_ids:
+                qty_done = sml.quantity if sml.picked else 0.0
                 values = base_values.copy()
                 values.update(
                     {
-                        "quantity": sml.qty_done,
+                        "quantity": qty_done,
                         "lot_id": sml.lot_id.id,
-                        "uom_id": sml.product_uom_id.id,
+                        "uom_id": sml.uom_id.id,
                     }
                 )
-                move_quantity += sml.product_uom_id._compute_quantity(
-                    sml.qty_done, self.product_uom
+                move_quantity += sml.uom_id._compute_quantity(
+                    qty_done, self.product_uom_id
                 )
                 sn_values.append(values)
         quantity_left = self.product_uom_qty - move_quantity
-        if not float_is_zero(
-            quantity_left, precision_rounding=self.product_uom.rounding
-        ):
+        if not self.product_uom_id.is_zero(quantity_left):
             values = base_values.copy()
             values.update(
                 {
                     "quantity": quantity_left,
-                    "uom_id": self.product_uom.id,
+                    "uom_id": self.product_uom_id.id,
                 }
             )
             sn_values.append(values)

@@ -1,5 +1,4 @@
 from odoo import models
-from odoo.tools import float_is_zero
 
 
 class StockQuant(models.Model):
@@ -7,7 +6,11 @@ class StockQuant(models.Model):
 
     def prepare_bo_report_line(self, report):
         """
-        Prepare a dictionary of values to create B&O report line.
+        Prepare the report lines of the quant. Its status is "Display" in a display location;
+        otherwise the reserved and the available quantities are reported on separate lines.
+
+        :param report: ``bo.report`` that will hold the lines
+        :return: list of values to create ``bo.report.line.quant`` records
         """
         list_values = []
         self.ensure_one()
@@ -17,16 +20,14 @@ class StockQuant(models.Model):
             "warehouse_id": self.location_id.warehouse_id.id,
             "date": report.date_start,
             "product_id": self.product_id.id,
-            "uom_id": self.product_uom_id.id,
+            "uom_id": self.uom_id.id,
             "lot_id": self.lot_id.id,
             "company_id": self.company_id.id,
         }
         inventory_status = "Sellable"
         if self.location_id.is_display_location:
             inventory_status = "Display"
-        elif not float_is_zero(
-            self.reserved_quantity, precision_rounding=self.product_uom_id.rounding
-        ):
+        elif not self.uom_id.is_zero(self.reserved_quantity):
             inventory_status = "Reserved"
         if inventory_status == "Reserved":
             values.update(
@@ -35,9 +36,7 @@ class StockQuant(models.Model):
                     "quantity": str(self.reserved_quantity),
                 }
             )
-            if not float_is_zero(
-                self.available_quantity, precision_rounding=self.product_uom_id.rounding
-            ):
+            if not self.uom_id.is_zero(self.available_quantity):
                 values2 = values.copy()
                 values2.update(
                     {

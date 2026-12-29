@@ -26,13 +26,16 @@ class Company(models.Model):
 
     def get_api_bo_url(self):
         """
-        Return the base URL depending on the environment set.
+        Get the base URL of the environment (test or production) set on the company.
+
+        :return: base URL of the API
+        :raise UserError: if the environment is not supported or its URL is not set
         """
         self.ensure_one()
         if self.b_and_o_api_environment == "test":
-            url = self.env["ir.config_parameter"].sudo().get_param("b_and_o_test_url")
+            url = self.env["ir.config_parameter"].sudo().get_str("b_and_o_test_url")
         elif self.b_and_o_api_environment == "prod":
-            url = self.env["ir.config_parameter"].sudo().get_param("b_and_o_base_url")
+            url = self.env["ir.config_parameter"].sudo().get_str("b_and_o_base_url")
         else:
             raise UserError(
                 _("B&O API Environment is not supported (company: %s)") % self.name

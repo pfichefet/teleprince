@@ -15,7 +15,8 @@ class ProductTemplate(models.Model):
     @api.depends("seller_ids", "seller_ids.partner_id.is_b_and_o_supplier")
     def _compute_is_api_b_and_o_compliant(self):
         """
-        A product is compliant with the B&O API by default if its supplier is B&O.
+        Flag the products that have a B&O supplier. A product already flagged is left untouched, to
+        keep the manual choice of the user.
         """
         for product in self:
             if not product.is_api_b_and_o_compliant:

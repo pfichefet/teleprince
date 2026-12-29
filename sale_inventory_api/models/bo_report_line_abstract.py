@@ -34,7 +34,7 @@ class BOReportLineAbstract(models.AbstractModel):
     @api.depends("product_id", "lot_id")
     def _compute_name(self):
         """
-        Compute the name of the line
+        Name the line after its product, followed by its serial number when there is one.
         """
         for line in self:
             if line.lot_id:
@@ -49,8 +49,8 @@ class BOReportLineAbstract(models.AbstractModel):
 
     def check_data_validity(self):
         """
-        Override method
-        Ensure the validity of the data that we are about to send.
+        Check the values against the formats accepted by B&O (SKU, quantity, store ID and serial
+        number) and store the result in ``error`` and ``error_msg``.
         """
         self.ensure_one()
         sku = self.product_id.default_code or ""
@@ -104,8 +104,9 @@ class BOReportLineAbstract(models.AbstractModel):
 
     def prepare_api_json_values(self):
         """
-        Prepare a dictionary that has as key a line ID and as values a dictionary that can be sent to B&O
-        through the REST API.
+        Prepare the values common to all the report types. Extended by each type of line.
+
+        :return: dictionary to send to B&O, empty if the line has no product
         """
         self.ensure_one()
         values = {}

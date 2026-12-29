@@ -6,8 +6,11 @@ class PosOrderLine(models.Model):
 
     def prepare_bo_report_line(self, report):
         """
-        Create on B&O report line per serial number.
-        If not serial number are linked to this sale order we send the ordered quantity without SN details.
+        Prepare one report line per known serial number, or a single line with the whole quantity
+        when there is none.
+
+        :param report: ``bo.report`` that will hold the lines
+        :return: list of values to create ``bo.report.line.sale`` records
         """
         self.ensure_one()
         sn_values = []

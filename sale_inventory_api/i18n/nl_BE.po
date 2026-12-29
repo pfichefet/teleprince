@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0+e\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-02-25 10:54+0000\n"
 "PO-Revision-Date: 2025-02-25 10:54+0000\n"
@@ -14,6 +14,75 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: sale_inventory_api
+#: model:ir.module.module,description:base.module_sale_inventory_api
+msgid ""
+"\n"
+"B&O REST API\n"
+"============\n"
+"Send the sales and the inventory of Bang & Olufsen products to B&O through its REST API.\n"
+"\n"
+"Key features:\n"
+"\n"
+"- Sales report (Sell-Out Sales): products invoiced during the period, from sale orders and\n"
+"  Point of Sale orders, with their serial numbers. A line is never reported twice.\n"
+"- Inventory report (Sell-Out Inventory): products in stock, split between sellable, reserved\n"
+"  and display quantities. Display locations are flagged on the stock locations.\n"
+"- B&O products: a product is selected automatically when one of its vendors is flagged as a B&O\n"
+"  supplier. It can also be selected manually on the product form.\n"
+"- Validation before sending: product reference, quantity, store identifier and serial number are\n"
+"  checked, and the lines in error are highlighted with the reason.\n"
+"- Scheduled actions: reports are created and sent every week, and the ones not sent are retried.\n"
+"- Follow-up: each report keeps its status, the data sent and the error returned by B&O. Data\n"
+"  already sent can be deleted at B&O from the report.\n"
+"- Multi-company: the API key, API ID, store, environment, start date and time delta are set per\n"
+"  company. The store identifier can also be set per warehouse.\n"
+"- Access rights: User (read the reports) and Administrator (manage the reports and the settings).\n"
+"- Neutralization: on a neutralized database (staging or test copy), the API is disabled and its\n"
+"  credentials are erased, so that no data can be sent to B&O.\n"
+"\n"
+"Configuration:\n"
+"\n"
+"1. Give the B&O API Administrator access to the users in charge.\n"
+"2. In B&O API > Configuration > Settings, activate the API and fill in the URLs, the API key, the\n"
+"   API ID, the store, the start date and the environment.\n"
+"3. Flag the B&O vendors on their contact form, and check the products to send.\n"
+"4. Set the store identifier on the warehouses, and flag the display locations.\n"
+msgstr ""
+"\n"
+"B&O REST API\n"
+"============\n"
+"Verstuur de verkopen en de voorraad van Bang & Olufsen-producten naar B&O via de REST API.\n"
+"\n"
+"Belangrijkste functies:\n"
+"\n"
+"- Verkooprapport (Sell-Out Sales): producten gefactureerd tijdens de periode, uit verkooporders en\n"
+"  kassaorders, met hun serienummers. Een regel wordt nooit twee keer gerapporteerd.\n"
+"- Voorraadrapport (Sell-Out Inventory): producten in voorraad, opgesplitst in verkoopbare,\n"
+"  gereserveerde en tentoongestelde hoeveelheden. Toonzaallocaties worden aangeduid op de\n"
+"  voorraadlocaties.\n"
+"- B&O-producten: een product wordt automatisch geselecteerd wanneer een van zijn leveranciers als\n"
+"  B&O-leverancier is aangeduid. Het kan ook handmatig op de productfiche worden geselecteerd.\n"
+"- Controle vóór verzending: de productreferentie, de hoeveelheid, de winkelidentificatie en het\n"
+"  serienummer worden gecontroleerd, en foutieve regels worden met de reden gemarkeerd.\n"
+"- Geplande acties: rapporten worden elke week aangemaakt en verstuurd, en niet-verstuurde rapporten\n"
+"  worden opnieuw geprobeerd.\n"
+"- Opvolging: elk rapport bewaart zijn status, de verstuurde gegevens en de fout die B&O teruggeeft.\n"
+"  Reeds verstuurde gegevens kunnen vanuit het rapport bij B&O worden verwijderd.\n"
+"- Meerdere bedrijven: de API-sleutel, API-ID, winkel, omgeving, startdatum en termijn worden per\n"
+"  bedrijf ingesteld. De winkelidentificatie kan ook per magazijn worden ingesteld.\n"
+"- Toegangsrechten: Gebruiker (rapporten raadplegen) en Beheerder (rapporten en instellingen beheren).\n"
+"- Neutralisatie: op een geneutraliseerde database (staging of testkopie) wordt de API uitgeschakeld\n"
+"  en worden de inloggegevens gewist, zodat er geen gegevens naar B&O kunnen worden verstuurd.\n"
+"\n"
+"Configuratie:\n"
+"\n"
+"1. Geef de verantwoordelijke gebruikers de toegang Beheerder voor de B&O API.\n"
+"2. Activeer de API in B&O API > Configuratie > Instellingen en vul de URL's, de API-sleutel, de\n"
+"   API-ID, de winkel, de startdatum en de omgeving in.\n"
+"3. Duid de B&O-leveranciers aan op hun contactfiche en controleer de te versturen producten.\n"
+"4. Stel de winkelidentificatie in op de magazijnen en duid de toonzaallocaties aan.\n"
 
 #. module: sale_inventory_api
 #: model_terms:ir.ui.view,arch_db:sale_inventory_api.bo_report_view_form
@@ -82,6 +151,11 @@ msgid "Activity Exception Decoration"
 msgstr ""
 
 #. module: sale_inventory_api
+#: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__activity_plans_ids
+msgid "Activity Plans"
+msgstr "Activiteitenplannen"
+
+#. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__activity_state
 msgid "Activity State"
 msgstr ""
@@ -115,6 +189,7 @@ msgstr ""
 #. module: sale_inventory_api
 #: model:ir.module.category,name:sale_inventory_api.module_category_b_and_o_api
 #: model:ir.ui.menu,name:sale_inventory_api.b_and_o_api_menu
+#: model:res.groups.privilege,name:sale_inventory_api.res_groups_privilege_b_and_o_api
 msgid "B&O API"
 msgstr ""
 
@@ -215,6 +290,11 @@ msgid "B&O Reports"
 msgstr ""
 
 #. module: sale_inventory_api
+#: model:ir.module.module,shortdesc:base.module_sale_inventory_api
+msgid "B&O Rest API"
+msgstr "B&O REST API"
+
+#. module: sale_inventory_api
 #: model:ir.model,name:sale_inventory_api.model_bo_report
 msgid "B&O report"
 msgstr ""
@@ -251,10 +331,6 @@ msgstr ""
 
 #. module: sale_inventory_api
 #: model:ir.model,name:sale_inventory_api.model_res_company
-msgid "Companies"
-msgstr "Bedrijven"
-
-#. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__company_id
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_abstract__company_id
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_quant__company_id
@@ -342,9 +418,19 @@ msgstr ""
 
 #. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_abstract__display_name
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_quant__display_name
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_sale__display_name
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_type__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_pos_order_line__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_product_template__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_res_company__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_res_partner__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_sale_order_line__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_stock_location__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_stock_quant__display_name
+#: model:ir.model.fields,field_description:sale_inventory_api.field_stock_warehouse__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -379,8 +465,8 @@ msgstr ""
 
 #. module: sale_inventory_api
 #: model_terms:ir.ui.view,arch_db:sale_inventory_api.bo_report_view_form
-msgid "Erros"
-msgstr ""
+msgid "Errors"
+msgstr "Fouten"
 
 #. module: sale_inventory_api
 #: model:ir.model.fields.selection,name:sale_inventory_api.selection__bo_report__status__fail
@@ -399,25 +485,25 @@ msgid "Followers (Partners)"
 msgstr ""
 
 #. module: sale_inventory_api
-#: model:ir.model.fields,help:sale_inventory_api.field_bo_report__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
-msgstr ""
-
-#. module: sale_inventory_api
-#: model_terms:ir.ui.view,arch_db:sale_inventory_api.bo_report_view_search
-msgid "Group By"
-msgstr ""
-
-#. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__has_message
 msgid "Has Message"
 msgstr ""
 
 #. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_abstract__id
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_quant__id
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_sale__id
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_type__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_pos_order_line__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_product_template__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_res_company__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_res_partner__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_sale_order_line__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_stock_location__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_stock_quant__id
+#: model:ir.model.fields,field_description:sale_inventory_api.field_stock_warehouse__id
 msgid "ID"
 msgstr ""
 
@@ -444,8 +530,8 @@ msgstr ""
 
 #. module: sale_inventory_api
 #: model:ir.model,name:sale_inventory_api.model_stock_location
-msgid "Inventory Locations"
-msgstr "Voorraadlocaties"
+msgid "Inventory Location"
+msgstr "Voorraadlocatie"
 
 #. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_quant__inventory_status
@@ -497,6 +583,11 @@ msgid "Lot Quant"
 msgstr ""
 
 #. module: sale_inventory_api
+#: model:ir.model.fields,help:sale_inventory_api.field_bo_report__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr "Material Symbols-icoon, bijv. checklist"
+
+#. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__message_has_error
 msgid "Message Delivery error"
 msgstr ""
@@ -525,11 +616,6 @@ msgid "New"
 msgstr ""
 
 #. module: sale_inventory_api
-#: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
-msgstr ""
-
-#. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr ""
@@ -543,6 +629,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__activity_type_id
 msgid "Next Activity Type"
 msgstr ""
+
+#. module: sale_inventory_api
+#: model:res.groups.privilege,placeholder:sale_inventory_api.res_groups_privilege_b_and_o_api
+msgid "No"
+msgstr "Nee"
 
 #. module: sale_inventory_api
 #. odoo-python
@@ -583,8 +674,8 @@ msgstr ""
 
 #. module: sale_inventory_api
 #: model:ir.model,name:sale_inventory_api.model_pos_order_line
-msgid "Point of Sale Order Lines"
-msgstr "Kassaorderregels"
+msgid "Point of Sale Order Line"
+msgstr "Kassaorderregel"
 
 #. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_sale__pos_order_line_id
@@ -605,6 +696,11 @@ msgid "Production"
 msgstr ""
 
 #. module: sale_inventory_api
+#: model:ir.model,name:sale_inventory_api.model_stock_quant
+msgid "Quant"
+msgstr "Quant"
+
+#. module: sale_inventory_api
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_abstract__quantity
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_quant__quantity
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_sale__quantity
@@ -612,18 +708,8 @@ msgid "Quantity"
 msgstr ""
 
 #. module: sale_inventory_api
-#: model:ir.model,name:sale_inventory_api.model_stock_quant
-msgid "Quants"
-msgstr "Aantallen"
-
-#. module: sale_inventory_api
 #: model_terms:ir.ui.view,arch_db:sale_inventory_api.res_config_settings_view_form
 msgid "REST API"
-msgstr ""
-
-#. module: sale_inventory_api
-#: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__rating_ids
-msgid "Ratings"
 msgstr ""
 
 #. module: sale_inventory_api
@@ -722,6 +808,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_inventory_api.field_product_template__is_api_b_and_o_compliant
 msgid "Send To B&O API"
 msgstr ""
+
+#. module: sale_inventory_api
+#: model:ir.module.module,summary:base.module_sale_inventory_api
+msgid "Send sale and inventory reports to B&O through the REST API"
+msgstr "Verkoop- en voorraadrapporten naar B&O versturen via de REST API"
 
 #. module: sale_inventory_api
 #: model:ir.model.fields.selection,name:sale_inventory_api.selection__bo_report__status__sent
@@ -898,16 +989,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report_line_sale__warehouse_id
 msgid "Warehouse"
 msgstr "Magazijn"
-
-#. module: sale_inventory_api
-#: model:ir.model.fields,field_description:sale_inventory_api.field_bo_report__website_message_ids
-msgid "Website Messages"
-msgstr ""
-
-#. module: sale_inventory_api
-#: model:ir.model.fields,help:sale_inventory_api.field_bo_report__website_message_ids
-msgid "Website communication history"
-msgstr ""
 
 #. module: sale_inventory_api
 #. odoo-python

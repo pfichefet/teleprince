@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+access_bo_report_user,Access user B&O Report,bo.report,sale_inventory_api.b_and_o_group_user,r,
+access_bo_report_line_sale_user,Access user B&O Report Line Sale,bo.report.line.sale,sale_inventory_api.b_and_o_group_user,r,
+access_bo_report_line_quant_user,Access user B&O Report Line Quant,bo.report.line.quant,sale_inventory_api.b_and_o_group_user,r,
+access_bo_report_type_user,Access user B&O Report type,bo.report.type,sale_inventory_api.b_and_o_group_user,r,
+access_bo_report_manager,Access manager B&O Report,bo.report,sale_inventory_api.b_and_o_group_manager,cru,
+access_bo_report_type_manager,Access manager B&O Report type,bo.report.type,sale_inventory_api.b_and_o_group_manager,cru,
+access_bo_report_line_sale_manager,Access manager B&O Report Line Sale,bo.report.line.sale,sale_inventory_api.b_and_o_group_user,rud,
+access_bo_report_line_quant_manager,Access manager B&O Report Line Quant,bo.report.line.quant,sale_inventory_api.b_and_o_group_user,rud,
+b_and_o_report_rule_company,Multi-company B and O reports,bo.report,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+b_and_o_report_sale_line_rule_company,Multi-company B and O sale line reports,bo.report.line.sale,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+b_and_o_report_inventory_line_rule_company,Multi-company B and O inventory line reports,bo.report.line.quant,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"

@@ -10,12 +10,12 @@ class PostSaleInventory:
 
     def __init__(self, company, url, time_between_requests=0.6):
         """
-        Args:
-            company (Odoo record): A company record.
-            url (str): The URL used to send the request.
-            time_between_requests (float): Time in seconds between requests to
-                the API to prevent spam. Default is 0.5 to prevent calls
-                exceeding the 600 per 5 minutes limit.
+        Check that the company can use the API and keep its key.
+
+        :param company: ``res.company`` that sends the data
+        :param url: full URL of the endpoint
+        :param time_between_requests: seconds to leave between requests (stored, not enforced yet)
+        :raise UserError: if the API is not active or has no key on the company
         """
         if not company.b_and_o_api_active:
             raise UserError(
@@ -30,10 +30,12 @@ class PostSaleInventory:
 
     def api_send_data(self, body=False, method_name="POST"):
         """
-        Posting data
-        :param body: Data to send
-        :param method_name: The type of http method: "POST" or "DELETE"
-        :return: http response
+        Send the request to B&O.
+
+        :param body: dictionary to send as JSON, not used to delete
+        :param method_name: "POST" or "DELETE"
+        :return: HTTP response
+        :raise UserError: if B&O cannot be reached
         """
         headers = {
             "Content-Type": "application/json",
